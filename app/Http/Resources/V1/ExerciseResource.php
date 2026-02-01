@@ -7,7 +7,7 @@ namespace App\Http\Resources\V1;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class ExerciseResource extends JsonResource
+final class ExerciseResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
@@ -23,8 +23,8 @@ class ExerciseResource extends JsonResource
                 'level' => $this->level->name,
                 'availableAt' => $this->available_at,
                 'createdAt' => $this->created_at,
-                'updatedAt' => $this->updated_at
-            ]
+                'updatedAt' => $this->updated_at,
+            ],
         ];
     }
 }
