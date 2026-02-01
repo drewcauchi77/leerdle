@@ -15,3 +15,4 @@ Route::get('/{language}', [LanguageController::class, 'show'])->name('languages.
 Route::get('/{language}/exercises', [FormatController::class, 'index'])->name('formats.index');
 Route::get('/{language}/exercises/{format}', [SubjectController::class, 'index'])->name('subjects.index');
 Route::get('/{language}/exercises/{format}/{subject}', [ExerciseController::class, 'index'])->name('exercises.index');
+Route::get('/{language}/exercises/{format}/{subject}/{exerciseId}', [ExerciseController::class, 'show'])->name('exercises.show');
