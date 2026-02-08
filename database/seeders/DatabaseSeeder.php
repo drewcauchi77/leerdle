@@ -7,7 +7,6 @@ namespace Database\Seeders;
 use App\Models\Exercise;
 use App\Models\Question;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 final class DatabaseSeeder extends Seeder
@@ -19,8 +18,14 @@ final class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        Exercise::factory(3)
-            ->has(Question::factory(10))
-            ->create();
+        $exerciseDates = [now()->subDays(2), now()->subDay(), now()];
+
+        foreach ($exerciseDates as $exerciseDate) {
+            Exercise::factory()
+                ->has(Question::factory(10))
+                ->create([
+                    'available_at' => $exerciseDate,
+                ]);
+        }
     }
 }

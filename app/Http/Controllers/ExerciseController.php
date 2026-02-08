@@ -22,7 +22,7 @@ final class ExerciseController extends Controller
             'language' => $language,
             'format' => $format,
             'subject' => $subject,
-            'exercises' => $isMobile ? null : Exercise::all(),
+            'exercises' => $isMobile ? null : Exercise::query()->latest('available_at')->get(),
             'apiEndpoint' => $isMobile ? '/api/v1/exercises' : null,
         ]);
     }

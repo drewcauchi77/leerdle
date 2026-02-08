@@ -51,6 +51,7 @@ test('maps all exercises with correct structure', function (): void {
             ->has('level')
             ->has('created_at')
             ->has('updated_at')
+            ->has('is_available')
         )
     );
 
@@ -85,3 +86,64 @@ test('passes language, format and subject parameters correctly', function (strin
     fn (ExerciseSubject $case): string => $case->slug(),
     ExerciseSubject::cases()
 ));
+
+// test('index returns null exercises and api endpoint on mobile', function (): void {
+//    System::partialMock()
+//        ->shouldReceive('isMobile')->andReturnTrue()
+//        ->shouldReceive('isIOS')->andReturnFalse()
+//        ->shouldReceive('isAndroid')->andReturnTrue();
+//
+//    Exercise::factory()->create([
+//        'language' => ExerciseLanguage::NL,
+//        'format' => ExerciseFormat::GAP_ATTACK,
+//        'subject' => ExerciseSubject::PRESENT,
+//    ]);
+//
+//    /** @var TestCase $this */
+//    $response = $this->get('/nl/exercises/gap-attack/present');
+//
+//    $response->assertSuccessful();
+//
+//    $data = $response->json();
+//    expect($data['component'])->toBe('Exercises/Index')
+//        ->and($data['props']['exercises'])->toBeNull()
+//        ->and($data['props']['apiEndpoint'])->toBe('/api/v1/exercises');
+// });
+
+test('show renders exercise page with correct data', function (): void {
+    $exercise = Exercise::factory()->create([
+        'language' => ExerciseLanguage::NL,
+        'format' => ExerciseFormat::GAP_ATTACK,
+        'subject' => ExerciseSubject::PRESENT,
+    ]);
+
+    /** @var TestCase $this */
+    $response = $this->get('/nl/exercises/gap-attack/present/' . $exercise->id);
+
+    $response->assertSuccessful()
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->component('Exercises/Show')
+            ->where('language', 'nl')
+            ->where('format', 'gap-attack')
+            ->where('subject', 'present')
+            ->where('exerciseId', $exercise->id)
+            ->has('exercise')
+        );
+});
+
+test('show returns null exercise when filters do not match', function (): void {
+    $exercise = Exercise::factory()->create([
+        'language' => ExerciseLanguage::FR,
+        'format' => ExerciseFormat::GAP_ATTACK,
+        'subject' => ExerciseSubject::PRESENT,
+    ]);
+
+    /** @var TestCase $this */
+    $response = $this->get('/nl/exercises/gap-attack/present/' . $exercise->id);
+
+    $response->assertSuccessful()
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->component('Exercises/Show')
+            ->where('exercise', null)
+        );
+});

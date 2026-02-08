@@ -13,7 +13,7 @@ final class ExerciseController
     public function index(): AnonymousResourceCollection
     {
         return ExerciseResource::collection(
-            Exercise::all()
+            Exercise::query()->latest('available_at')->get()
         );
     }
 }

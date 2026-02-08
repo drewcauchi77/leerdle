@@ -68,11 +68,13 @@ const { data: exercises, isLoading, error } = useExercises({
                 </div>
 
                 <template v-else>
-                    <exercise-box v-for="exercise in exercises" :key="exercise.id"
-                                  :language="props.language"
-                                  :format="props.format"
-                                  :subject="props.subject"
-                                  :exercise="exercise"></exercise-box>
+                    <exercise-box v-for="(exercise, index) in exercises"
+                        :key="exercise.id"
+                        :language="props.language"
+                        :format="props.format"
+                        :subject="props.subject"
+                        :exercise="exercise"
+                        :index="index + 1"></exercise-box>
                 </template>
             </div>
         </main>

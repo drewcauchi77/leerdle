@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read ExerciseLevel $level
  * @property-read CarbonInterface $created_at
  * @property-read CarbonInterface $updated_at
+ * @property-read bool $is_available
  */
 final class Exercise extends Model
 {
@@ -32,11 +33,59 @@ final class Exercise extends Model
     use HasFactory;
 
     /**
+     * @var list<string>
+     */
+    protected $appends = [
+        'is_available',
+        'format',
+        'language',
+        'subject',
+        'level',
+    ];
+
+    /**
      * @return HasMany<Question, $this>
      */
     public function questions(): HasMany
     {
         return $this->hasMany(Question::class);
+    }
+
+    protected function getFormatAttribute(): string
+    {
+        /** @var int $value */
+        $value = $this->attributes['format'];
+
+        return ExerciseFormat::from($value)->name;
+    }
+
+    protected function getLanguageAttribute(): string
+    {
+        /** @var int $value */
+        $value = $this->attributes['language'];
+
+        return ExerciseLanguage::from($value)->name;
+    }
+
+    protected function getSubjectAttribute(): string
+    {
+        /** @var int $value */
+        $value = $this->attributes['subject'];
+
+        return ExerciseSubject::from($value)->name;
+    }
+
+    protected function getLevelAttribute(): string
+    {
+        /** @var int $value */
+        $value = $this->attributes['level'];
+
+        return ExerciseLevel::from($value)->name;
+    }
+
+    protected function getIsAvailableAttribute(): bool
+    {
+        return $this->available_at->isSameDay(now());
     }
 
     /**
@@ -48,13 +97,14 @@ final class Exercise extends Model
             'id' => 'integer',
             'title' => 'string',
             'description' => 'string',
-            'available_at' => 'datetime',
-            'format' => ExerciseFormat::class,
-            'language' => ExerciseLanguage::class,
-            'subject' => ExerciseSubject::class,
-            'level' => ExerciseLevel::class,
+            'available_at' => 'date:Y-m-d',
+            'format' => 'string',
+            'language' => 'string',
+            'subject' => 'string',
+            'level' => 'string',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
+            'is_available' => 'boolean',
         ];
     }
 }
